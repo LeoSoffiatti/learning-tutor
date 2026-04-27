@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Learning Tutor
 
-## Getting Started
+A Socratic coding chatbot for college students — built on the principles surfaced in our interviews with UC Berkeley CS/Data TAs about AI in CS education.
 
-First, run the development server:
+It is **not** a code generator. It's a tutor: it asks what you've tried, helps you build the mental model, scaffolds you through the problem, and only escalates the help when you've actually engaged. The system prompt is a deployable adaptation of the [`learning-tutor` Claude Code skill](../learning-tutor-project/learning-tutor/SKILL.md) (in this same repo).
+
+## Stack
+
+- Next.js 16 (App Router) + Tailwind v4
+- Vercel AI SDK v6 (`ai` + `@ai-sdk/anthropic` + `@ai-sdk/react`)
+- Anthropic `claude-sonnet-4-5`
+- Streaming responses via `streamText` and `useChat`
+
+## Run locally
+
+1. Install deps:
+   ```bash
+   npm install
+   ```
+2. Get an Anthropic API key at <https://console.anthropic.com/settings/keys>.
+3. Create `.env.local`:
+   ```bash
+   cp .env.local.example .env.local
+   # then edit and paste your key
+   ```
+4. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+5. Open <http://localhost:3000>.
+
+## Deploy to Vercel
+
+### Option A — Vercel CLI (fastest)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install -g vercel
+vercel login                # one time
+vercel                      # follow prompts; pick "create new project"
+vercel env add ANTHROPIC_API_KEY production   # paste key when prompted
+vercel --prod
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Option B — GitHub + Vercel dashboard
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Push this folder to a GitHub repo.
+2. Go to <https://vercel.com/new> and import the repo.
+3. In the project settings, add an environment variable:
+   - `ANTHROPIC_API_KEY` = your Anthropic API key
+4. Deploy. Vercel auto-detects Next.js and you get a URL like `learning-tutor.vercel.app`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+That's it — the API route at `/api/chat` is a serverless function that streams responses. No additional config needed; `maxDuration = 60` is set in the route handler.
 
-## Learn More
+## How the tutoring behavior works
 
-To learn more about Next.js, take a look at the following resources:
+The system prompt in `lib/system-prompt.ts` encodes:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Productive struggle** — never give answers immediately
+- **Calibrate friction to engagement** — students who genuinely tried get more help
+- **Three-step soft-refusal ladder** when a student demands code
+- **Debugging discipline** — teach the meta-skills (read-the-error, trace-on-small-input)
+- **Six-tier hint hierarchy** (question → analogy → worked-different-example → pseudocode → snippet → annotated code)
+- **Ask once for context** when ambiguous between learning and shipping
+- **Route to other resources** — course spec, OH, peers, docs, past exams
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+These were validated with a small eval suite (`learning-tutor-project/learning-tutor-workspace/iteration-1/`) showing the prompted behavior at 100% pass rate vs. 53% baseline.
 
-## Deploy on Vercel
+## Files
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+app/
+├── api/chat/route.ts     — streaming chat endpoint (POST)
+├── layout.tsx
+├── page.tsx              — chat UI with example starters
+└── globals.css
+lib/
+└── system-prompt.ts      — the tutor persona (edit to tune behavior)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tuning the tutor
+
+The single biggest knob is `lib/system-prompt.ts`. The "Calibrating friction" section is where the model gets its judgment about how hard to push back vs. just answer. If responses feel too gatekeepy, soften that section. If responses feel too eager to dump answers, strengthen the soft-refusal ladder.
+
+The chatbot uses temperature 0.7 — bump down if you want more consistent responses, up if you want more variety in how it asks questions.
