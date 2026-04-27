@@ -1,11 +1,222 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* ----- Berkeley EECS palette + paper theme ----- */
 @theme inline {
+  /* Official Berkeley colors */
+  --color-berkeley-blue: #003262;
+  --color-cal-gold: #fdb515;
+  --color-founders-rock: #3b7ea1;
+  --color-medalist: #c4820e;
+  --color-lawrence: #00b0da;
+  --color-pacific: #46535e;
+  --color-rose-garden: #ee1f60;
+  --color-wellman-tile: #d9661f;
+  --color-sather-gate: #b9d3b6;
+  --color-ion: #cfdd45;
+
+  /* Paper background tones */
+  --color-paper: #fbf6e9;
+  --color-paper-deep: #f3ecd5;
+  --color-paper-lined-rule: #cfd8e6;
+  --color-paper-margin: #d96c6c;
+
+  /* Sticky note tones */
+  --color-sticky-yellow: #ffd866;
+  --color-sticky-blue: #a8d8ee;
+
+  /* Fonts */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-handwriting: var(--font-caveat);
+  --font-handwriting-body: var(--font-patrick);
+  --font-marker: var(--font-kalam);
 }
 
+/* ----- Base body ----- */
 body {
+  background-color: #fbf6e9;
+  /* Subtle paper grain via two layered radial gradients */
+  background-image:
+    radial-gradient(
+      ellipse at top left,
+      rgba(0, 50, 98, 0.04) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at bottom right,
+      rgba(253, 181, 21, 0.05) 0%,
+      transparent 50%
+    ),
+    /* tiny noise dots */
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(0, 0, 0, 0.012) 0,
+      rgba(0, 0, 0, 0.012) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      rgba(0, 0, 0, 0.012) 0,
+      rgba(0, 0, 0, 0.012) 1px,
+      transparent 1px
+    );
+  background-size: 100% 100%, 100% 100%, 7px 7px, 11px 11px;
+  color: #1f2937;
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+/* ----- Lined paper (the tutor's notebook page) ----- */
+.lined-paper {
+  background-color: #fffdf3;
+  background-image:
+    /* red margin line on the left */ linear-gradient(
+      to right,
+      transparent 0,
+      transparent 38px,
+      rgba(217, 108, 108, 0.55) 38px,
+      rgba(217, 108, 108, 0.55) 39px,
+      transparent 39px
+    ),
+    /* horizontal blue rules */
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 27px,
+        rgba(59, 126, 161, 0.22) 27px,
+        rgba(59, 126, 161, 0.22) 28px
+      );
+  background-size: 100% 100%, 100% 28px;
+  background-position: 0 0, 0 18px;
+}
+
+/* ----- Sticky note (user message) ----- */
+.sticky-note {
+  background: linear-gradient(135deg, #ffd866 0%, #ffc842 60%, #f4b015 100%);
+  box-shadow:
+    1px 1px 0 rgba(0, 0, 0, 0.06),
+    3px 5px 8px rgba(0, 0, 0, 0.12),
+    8px 12px 24px rgba(0, 0, 0, 0.06);
+  position: relative;
+}
+.sticky-note::before {
+  /* tape on top of the note */
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 70px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 50, 98, 0.06);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* ----- Index card (welcome examples) ----- */
+.index-card {
+  background-color: #fffdf3;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 23px,
+    rgba(0, 50, 98, 0.18) 23px,
+    rgba(0, 50, 98, 0.18) 24px
+  );
+  background-size: 100% 24px;
+  background-position: 0 14px;
+  border: 1px solid rgba(0, 50, 98, 0.18);
+  box-shadow:
+    1px 1px 0 rgba(0, 0, 0, 0.04),
+    3px 5px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Berkeley-blue header line (top bar) */
+.berkeley-header {
+  background:
+    /* a slight gold ribbon overlay at the bottom */ linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(100% - 4px),
+      #fdb515 calc(100% - 4px),
+      #fdb515 100%
+    ),
+    linear-gradient(180deg, #003262 0%, #002445 100%);
+}
+
+/* Hand-drawn looking underline */
+.handdrawn-underline {
+  background-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #fdb515 8%,
+    #fdb515 92%,
+    transparent 100%
+  );
+  background-size: 100% 8px;
+  background-repeat: no-repeat;
+  background-position: 0 95%;
+  padding-bottom: 4px;
+}
+
+/* Marker stroke effect for buttons */
+.marker-button {
+  background: #003262;
+  color: #fff;
+  position: relative;
+  box-shadow:
+    0 2px 0 #001f3f,
+    1px 4px 0 rgba(0, 0, 0, 0.1);
+  transition: transform 0.05s ease;
+}
+.marker-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.marker-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #001f3f;
+}
+
+/* A faint highlighter underline behind a span */
+.highlight-gold {
+  background: linear-gradient(180deg, transparent 60%, #ffe89b 60%);
+  padding: 0 2px;
+}
+
+/* Tweak typography plugin to fit handwritten paper */
+.prose-paper {
+  --tw-prose-body: #1f2937;
+  --tw-prose-headings: #003262;
+  --tw-prose-links: #003262;
+  --tw-prose-bold: #003262;
+  --tw-prose-code: #003262;
+  --tw-prose-pre-bg: #002445;
+  --tw-prose-pre-code: #fdf3c7;
+  --tw-prose-quotes: #46535e;
+  --tw-prose-quote-borders: #fdb515;
+}
+.prose-paper code {
+  background: rgba(0, 50, 98, 0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.prose-paper pre {
+  border: 1px solid rgba(0, 50, 98, 0.15);
+  border-radius: 8px;
+  box-shadow: 2px 3px 0 rgba(0, 50, 98, 0.06);
+}
+
+/* Tiny rotation utilities for analog cards */
+.tilt-l {
+  transform: rotate(-1.2deg);
+}
+.tilt-r {
+  transform: rotate(1deg);
+}
+.tilt-l-strong {
+  transform: rotate(-2deg);
+}
+.tilt-r-strong {
+  transform: rotate(1.8deg);
 }

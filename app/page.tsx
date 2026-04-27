@@ -14,7 +14,6 @@ export default function Home() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-scroll to bottom on new messages
   useEffect(() => {
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
@@ -22,7 +21,6 @@ export default function Home() {
     });
   }, [messages]);
 
-  // Auto-grow the textarea up to a max height
   useEffect(() => {
     const ta = textareaRef.current;
     if (!ta) return;
@@ -41,7 +39,6 @@ export default function Home() {
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter to send, Shift+Enter for newline
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e as unknown as React.FormEvent);
@@ -49,64 +46,48 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-stone-50 text-stone-900">
-      <header className="border-b border-stone-200 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight">
-              Learning Tutor
-            </h1>
-            <p className="text-xs text-stone-500">
-              A coding tutor that helps you learn — not just gives you the answer.
-            </p>
+    <div className="flex h-dvh flex-col text-stone-900">
+      {/* ----- Header: Berkeley Blue spine with gold ribbon ----- */}
+      <header className="berkeley-header text-white">
+        <div className="mx-auto flex max-w-3xl items-end justify-between px-4 pb-4 pt-3">
+          <div className="flex items-baseline gap-3">
+            <span
+              className="font-handwriting text-3xl font-bold tracking-tight text-cal-gold"
+              style={{ fontFamily: "var(--font-caveat)" }}
+            >
+              Office Hours
+            </span>
+            <span
+              className="hidden text-xs uppercase tracking-[0.2em] text-white/70 sm:inline"
+              style={{ fontFamily: "var(--font-geist-sans)" }}
+            >
+              · learning tutor · spring &apos;26
+            </span>
           </div>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-            v1
-          </span>
+          <div className="flex items-center gap-2">
+            <span
+              className="rounded-sm bg-cal-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-berkeley-blue"
+              style={{ fontFamily: "var(--font-geist-sans)" }}
+            >
+              v1
+            </span>
+          </div>
         </div>
       </header>
 
+      {/* ----- Conversation area ----- */}
       <main ref={scrollRef} className="flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl px-4 py-6">
+        <div className="mx-auto max-w-3xl px-4 py-8">
           {messages.length === 0 ? (
             <Welcome onPick={(q) => sendMessage({ text: q })} />
           ) : (
-            <ul className="flex flex-col gap-6">
-              {messages.map((message) => (
-                <li key={message.id} className="flex flex-col gap-1">
-                  <div className="text-xs font-medium uppercase tracking-wider text-stone-500">
-                    {message.role === "user" ? "You" : "Tutor"}
-                  </div>
-                  <div
-                    className={
-                      message.role === "user"
-                        ? "rounded-2xl bg-stone-900 px-4 py-3 text-stone-50"
-                        : "prose prose-stone max-w-none rounded-2xl bg-white px-4 py-3 ring-1 ring-stone-200"
-                    }
-                  >
-                    {message.parts.map((part, i) => {
-                      if (part.type === "text") {
-                        return message.role === "assistant" ? (
-                          <ReactMarkdown key={i}>{part.text}</ReactMarkdown>
-                        ) : (
-                          <p key={i} className="whitespace-pre-wrap">
-                            {part.text}
-                          </p>
-                        );
-                      }
-                      return null;
-                    })}
-                  </div>
-                </li>
+            <ul className="flex flex-col gap-8">
+              {messages.map((message, idx) => (
+                <Message key={message.id} message={message} index={idx} />
               ))}
-              {isLoading && (
-                <li className="flex items-center gap-2 text-sm text-stone-500">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-stone-400" />
-                  thinking…
-                </li>
-              )}
+              {isLoading && <ThinkingIndicator />}
               {error && (
-                <li className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">
+                <li className="rounded-md border border-rose-garden/40 bg-white px-4 py-3 text-sm text-rose-garden">
                   Something went wrong: {error.message}
                 </li>
               )}
@@ -115,9 +96,10 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="border-t border-stone-200 bg-white">
+      {/* ----- Input footer ----- */}
+      <footer className="border-t-2 border-berkeley-blue/15 bg-paper-deep/60 backdrop-blur">
         <div className="mx-auto max-w-3xl px-4 py-3">
-          <form onSubmit={handleSubmit} className="flex gap-2">
+          <form onSubmit={handleSubmit} className="flex gap-3">
             <textarea
               ref={textareaRef}
               value={input}
@@ -125,20 +107,25 @@ export default function Home() {
               onKeyDown={handleKeyDown}
               rows={1}
               placeholder="Paste your code, your question, or your assignment spec…"
-              className="flex-1 resize-none rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-stone-500 focus:outline-none focus:ring-1 focus:ring-stone-500"
+              className="flex-1 resize-none rounded-md border-2 border-dashed border-berkeley-blue/40 bg-white/95 px-3 py-2 text-sm leading-snug shadow-inner placeholder:text-pacific/60 focus:border-berkeley-blue focus:outline-none"
+              style={{ fontFamily: "var(--font-geist-sans)" }}
               disabled={isLoading}
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="self-end rounded-xl bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
+              className="marker-button self-end rounded-md px-4 py-2 text-sm font-bold uppercase tracking-wider disabled:cursor-not-allowed disabled:opacity-40"
+              style={{ fontFamily: "var(--font-kalam)" }}
             >
               Send
             </button>
           </form>
-          <p className="mt-2 text-[11px] text-stone-500">
-            Tip: Shift+Enter for a newline. Paste your spec, your code, and what
-            you&apos;ve tried — the more context, the better the help.
+          <p
+            className="mt-2 text-[11px] text-pacific/80"
+            style={{ fontFamily: "var(--font-patrick)" }}
+          >
+            Shift+Enter for a newline. The more context you give (spec, code,
+            what you tried) — the better the help.
           </p>
         </div>
       </footer>
@@ -146,59 +133,231 @@ export default function Home() {
   );
 }
 
+/* -------------------- Message -------------------- */
+
+function Message({
+  message,
+  index,
+}: {
+  message: ReturnType<typeof useChat>["messages"][number];
+  index: number;
+}) {
+  const isUser = message.role === "user";
+
+  // Slightly varied tilt per message so the page feels alive but not chaotic
+  const tilt = isUser
+    ? index % 2 === 0
+      ? "tilt-l"
+      : "tilt-r"
+    : index % 2 === 0
+      ? "tilt-r"
+      : "tilt-l";
+
+  return (
+    <li className="flex flex-col gap-2">
+      <div
+        className={`flex items-baseline gap-2 px-1 ${
+          isUser ? "justify-end" : "justify-start"
+        }`}
+      >
+        <span
+          className="text-[15px] font-bold uppercase tracking-wider"
+          style={{
+            fontFamily: "var(--font-kalam)",
+            color: isUser ? "var(--color-medalist)" : "var(--color-berkeley-blue)",
+          }}
+        >
+          {isUser ? "You →" : "← Tutor"}
+        </span>
+      </div>
+      <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+        {isUser ? (
+          <div
+            className={`sticky-note ${tilt} max-w-[88%] rounded-sm px-5 py-4`}
+            style={{ fontFamily: "var(--font-kalam)" }}
+          >
+            {message.parts.map((part, i) =>
+              part.type === "text" ? (
+                <p
+                  key={i}
+                  className="whitespace-pre-wrap text-[15px] leading-relaxed text-berkeley-blue"
+                >
+                  {part.text}
+                </p>
+              ) : null,
+            )}
+          </div>
+        ) : (
+          <div
+            className={`lined-paper relative max-w-[92%] rounded-md border border-berkeley-blue/15 px-12 py-5 ${tilt}`}
+            style={{
+              boxShadow:
+                "1px 1px 0 rgba(0,0,0,0.04), 4px 6px 14px rgba(0,0,0,0.08)",
+            }}
+          >
+            {/* Decorative paperclip */}
+            <span
+              aria-hidden
+              className="absolute -left-2 top-3 text-2xl text-pacific/40"
+              style={{ transform: "rotate(-25deg)" }}
+            >
+              ✎
+            </span>
+            <div className="prose prose-sm prose-paper max-w-none">
+              {message.parts.map((part, i) =>
+                part.type === "text" ? (
+                  <ReactMarkdown key={i}>{part.text}</ReactMarkdown>
+                ) : null,
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/* -------------------- Thinking indicator -------------------- */
+
+function ThinkingIndicator() {
+  return (
+    <li className="flex justify-start">
+      <div
+        className="lined-paper tilt-r relative rounded-md border border-berkeley-blue/15 px-12 py-3"
+        style={{ fontFamily: "var(--font-patrick)" }}
+      >
+        <span className="text-sm text-pacific">
+          thinking
+          <span className="inline-block w-6 text-left">
+            <span className="animate-pulse">.</span>
+            <span className="animate-pulse [animation-delay:200ms]">.</span>
+            <span className="animate-pulse [animation-delay:400ms]">.</span>
+          </span>
+        </span>
+      </div>
+    </li>
+  );
+}
+
+/* -------------------- Welcome screen -------------------- */
+
 function Welcome({ onPick }: { onPick: (q: string) => void }) {
   const examples = [
     {
       title: "Concept help",
+      blurb: "I don't get recursion in 61A",
+      tilt: "tilt-l",
+      pin: "var(--color-rose-garden)",
       prompt:
         "I'm in CS 61A and recursion is not clicking for me. The base case / recursive case stuff feels circular. Can you help me build the right mental model?",
     },
     {
       title: "Debugging",
+      blurb: "My count_change is failing the autograder",
+      tilt: "tilt-r",
+      pin: "var(--color-cal-gold)",
       prompt:
         "My code for CS 61A HW3 isn't passing the autograder. Here's what I have:\n\n```python\ndef count_change(amount, denominations):\n    if amount == 0:\n        return 1\n    if amount < 0:\n        return 0\n    if not denominations:\n        return 0\n    return count_change(amount - denominations[0], denominations) + count_change(amount, denominations[1:])\n```\n\nWhat am I missing?",
     },
     {
       title: "Concept review",
+      blurb: "INNER vs LEFT JOIN — keep mixing them up",
+      tilt: "tilt-r-strong",
+      pin: "var(--color-lawrence)",
       prompt:
         "Can you walk me through how a SQL JOIN works? I'm in Data 100 and I keep mixing up INNER vs LEFT JOIN.",
     },
     {
-      title: "Stuck on a problem",
+      title: "Stuck",
+      blurb: "No idea where to start",
+      tilt: "tilt-l-strong",
+      pin: "var(--color-sather-gate)",
       prompt:
         "I'm trying to write a Python function to find the longest palindromic substring in a string but I have no idea where to start. Can you help me think through it without just giving me the answer?",
     },
   ];
 
   return (
-    <div className="flex flex-col items-center gap-8 py-10 text-center">
-      <div className="max-w-xl">
-        <h2 className="text-2xl font-semibold tracking-tight">
-          Hey — paste your question, code, or spec.
+    <div className="flex flex-col items-center gap-10 py-6">
+      {/* Big handwritten greeting */}
+      <div className="max-w-2xl text-center">
+        <h2
+          className="font-handwriting text-5xl font-semibold leading-tight text-berkeley-blue sm:text-6xl"
+          style={{ fontFamily: "var(--font-caveat)" }}
+        >
+          <span className="handdrawn-underline">Hey, take a seat.</span>
         </h2>
-        <p className="mt-2 text-sm text-stone-600">
-          I&apos;m a tutor, not a code generator. I&apos;ll ask what you&apos;ve
-          tried, point you at the right concept, and help you actually
-          understand the thing — instead of handing you a solution you&apos;ll
-          forget by next week.
+        <p
+          className="mt-4 text-lg text-pacific"
+          style={{ fontFamily: "var(--font-patrick)" }}
+        >
+          Paste your question, your code, or your spec. I&apos;m a{" "}
+          <span className="highlight-gold font-semibold">tutor</span>, not a
+          code generator — I&apos;ll ask what you tried, point you at the right
+          concept, and help you actually <em>understand</em> the thing instead
+          of handing you a solution you&apos;ll forget by Wednesday.
         </p>
       </div>
 
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-3 text-left sm:grid-cols-2">
+      {/* Hand-drawn arrow pointing at the cards */}
+      <div
+        className="text-3xl text-cal-gold"
+        style={{ fontFamily: "var(--font-caveat)", transform: "rotate(-3deg)" }}
+        aria-hidden
+      >
+        ↓ try one of these ↓
+      </div>
+
+      {/* Index card grid */}
+      <div className="grid w-full max-w-3xl grid-cols-1 gap-6 sm:grid-cols-2">
         {examples.map((ex) => (
           <button
             key={ex.title}
             onClick={() => onPick(ex.prompt)}
-            className="group flex flex-col gap-1 rounded-xl border border-stone-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-stone-400 hover:shadow"
+            className={`index-card group relative overflow-visible px-5 py-4 text-left transition hover:-translate-y-1 hover:shadow-lg ${ex.tilt}`}
           >
-            <span className="text-xs font-medium uppercase tracking-wider text-stone-500">
+            {/* Pushpin */}
+            <span
+              aria-hidden
+              className="absolute -top-2.5 left-4 h-5 w-5 rounded-full border border-black/15 shadow"
+              style={{
+                background: `radial-gradient(circle at 35% 35%, white, ${ex.pin} 70%)`,
+              }}
+            />
+            <div
+              className="text-[10px] font-bold uppercase tracking-[0.2em] text-medalist"
+              style={{ fontFamily: "var(--font-kalam)" }}
+            >
               {ex.title}
-            </span>
-            <span className="line-clamp-3 text-sm text-stone-800">
-              {ex.prompt.split("\n")[0]}
-            </span>
+            </div>
+            <div
+              className="mt-1 text-[19px] leading-snug text-berkeley-blue"
+              style={{ fontFamily: "var(--font-patrick)" }}
+            >
+              &ldquo;{ex.blurb}&rdquo;
+            </div>
           </button>
         ))}
+      </div>
+
+      {/* Note from the TA */}
+      <div className="max-w-xl">
+        <div
+          className="lined-paper tilt-r mx-auto rounded-md border border-berkeley-blue/15 px-12 py-5 shadow-md"
+          style={{ fontFamily: "var(--font-patrick)" }}
+        >
+          <p
+            className="mb-2 text-xs font-bold uppercase tracking-widest text-berkeley-blue"
+            style={{ fontFamily: "var(--font-kalam)" }}
+          >
+            ↳ A quick note from the TA
+          </p>
+          <p className="text-[15px] leading-relaxed text-pacific">
+            I&apos;ll push back when you ask for the answer. That&apos;s the
+            point. Tell me what you&apos;ve tried, what you think is going on,
+            and where you&apos;re stuck — and we&apos;ll get there together.
+          </p>
+        </div>
       </div>
     </div>
   );
